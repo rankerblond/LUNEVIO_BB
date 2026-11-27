@@ -1,6 +1,6 @@
 # BB 가구 품목 추천 모델 검증
 
-BB 신고 화면에서 의자·책상·서랍장 후보를 추천하기 위해 **OWLv2 Base Patch16 Ensemble**과 **Cube R-CNN DLA34-FPN(Omni3D)**을 비교했다. Open Images에서는 2D 박스 탐지를, 국내 AI-Hub 폐기물 사진에서는 사진별 대표 품목 추천을 평가했다. [재현용 코랩 노트북](../bb_omni3d_vs_owlv2_colab.ipynb)
+BB 신고 화면에서 의자·책상·서랍장 후보를 추천하기 위해 **OWLv2 Base Patch16 Ensemble**과 **Cube R-CNN DLA34-FPN(Omni3D)**을 비교했다. Open Images에서는 2D 박스 탐지를, 국내 AI-Hub 폐기물 사진에서는 사진별 대표 품목 추천을 평가했다. [재현용 코랩 노트북](../notebooks/bb_omni3d_vs_owlv2_colab.ipynb)
 
 ## AI-Hub 생활 폐기물 사진 검증
 
@@ -32,7 +32,7 @@ Open Images 테스트 분할에서 세 품목을 기준으로 표본을 뽑고 �
 
 ## 재현 방법
 
-1. [노트북](../bb_omni3d_vs_owlv2_colab.ipynb)을 Colab에서 열고 T4 GPU를 선택한다.
+1. [노트북](../notebooks/bb_omni3d_vs_owlv2_colab.ipynb)을 Colab에서 열고 T4 GPU를 선택한다.
 2. AI-Hub 검증은 Drive의 `내 드라이브/bb-aihub`에 `의자.zip`, `책상.zip`, `서랍장.zip`을 두고 사진 입력 셀에서 `INPUT_MODE = "aihub"`로 설정한다. Open Images 비교는 `INPUT_MODE = "open_images"`를 사용한다. 두 모드 모두 표본 추출 시드는 `42`다.
 3. 설치, 사진 입력, 모델 실행, 결과표 셀 순서로 실행한다. 속도는 `summary.csv`에 저장된다. AI-Hub 품목 추천 집계는 `candidate_summary.csv`, 사진별 결과는 `candidate_checks.csv`에 저장된다. 출력 경로는 `/content/bb_benchmark/`다.
 
