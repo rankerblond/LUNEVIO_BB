@@ -1,8 +1,33 @@
 # BB 가구 품목 추천 모델 검증
 
-BB 신고 화면에서 의자·책상·서랍장 후보를 추천하기 위해 **OWLv2 Base Patch16 Ensemble**과 **Cube R-CNN DLA34-FPN(Omni3D)**을 비교했다. Open Images에서는 2D 박스 탐지를, 국내 AI-Hub 폐기물 사진에서는 사진별 대표 품목 추천을 평가했다. [재현용 코랩 노트북](../notebooks/bb_omni3d_vs_owlv2_colab.ipynb)
+BB 신고 화면에서 의자·책상·서랍장 후보를 추천하기 위해 OWLv2 Base와 Cube R-CNN을 예비 비교했고, 후속 검증에는 OWLv2 Large와 Grounding DINO Swin-B를 추가했다. Open Images에서는 2D 박스 탐지를 평가했고, AI-Hub 생활 폐기물 사진에서는 사진별 대표 품목 추천을 평가했다. [예비 비교용 코랩 노트북](../notebooks/bb_omni3d_vs_owlv2_colab.ipynb)
 
-## AI-Hub 생활 폐기물 사진 검증
+## AI-Hub 후속 검증 3,026장
+
+AI-Hub Validation의 의자 ZIP 2,169장, 책상 ZIP 220장, 서랍장 ZIP 637장 전체를 사용했다. 사진별 대표 정답은 ZIP 품목명이며, 후보 최소 점수를 넘긴 품목을 점수순으로 최대 3개까지 표시했다. 전체 정답률은 사진 단위로 집계했으므로, 전체의 약 72%를 차지하는 의자 결과의 영향을 크게 받는다. [후속 검증 리뷰](https://github.com/rankerblond/LUNEVIO/pull/5#pullrequestreview-6095073093)
+
+| 모델 | 후보 최소 점수 | 1순위 정답률 | 정답 후보 포함률 | 측정 GPU | 중앙 처리 시간 | p95 처리 시간 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| OWLv2 Base | 0.12 | 81.06% | 83.08% | Colab T4 | 1,088.95 ms | 1,355.88 ms |
+| Cube R-CNN | 0.25 | 77.79% | 82.09% | Colab T4 | 91.30 ms | 133.28 ms |
+| OWLv2 Large | 0.12 | 83.38% | 85.03% | RTX 5070 Ti | 906.88 ms | 929.76 ms |
+| Grounding DINO Swin-B | 0.25 | **86.68%** | **96.60%** | RTX 5070 Ti | **281.85 ms** | **313.97 ms** |
+
+속도 비교는 같은 GPU에서 실행한 모델끼리 해석한다. 전량 검증은 배치 1, FP32, 모델별 워밍업 3회, 사진당 측정 1회 조건이었다. 후보 최소 점수는 모델마다 다르며, 모델 점수를 정답 확률로 해석하지 않는다. 대상이 없는 사진과 정답 박스가 없어 오탐률과 2D AP는 산출하지 않았다. [T4 중간 결과](https://github.com/rankerblond/LUNEVIO/pull/5#issuecomment-7236346341) · [RTX 5070 Ti 후속 결과](https://github.com/rankerblond/LUNEVIO/pull/5#issuecomment-7239527699)
+
+### RTX 5070 Ti 품목별 결과
+
+| 품목 | 사진 수 | OWLv2 Large 1순위 | Grounding DINO 1순위 | OWLv2 Large 후보 포함 | Grounding DINO 후보 포함 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 의자 | 2,169 | 88.34% | **95.62%** | 89.44% | **98.62%** |
+| 책상 | 220 | 64.09% | **66.36%** | 71.82% | **87.73%** |
+| 서랍장 | 637 | **73.16%** | 63.27% | 74.57% | **92.78%** |
+
+Grounding DINO는 2,923장에 정답을 포함해 OWLv2 Large의 2,573장보다 350장 더 맞혔다. 서랍장 1순위는 OWLv2 Large가 63장 더 맞혔다. 최소 점수를 넘는 후보가 하나도 없었던 사진은 OWLv2 Large 316장, Grounding DINO 30장이었다.
+
+후속 검증의 `image_manifest.csv`에는 ZIP 이름, 내부 경로, 사진 SHA-256을 기록했고, `run_metadata.json`에는 모델 revision과 실행 환경을 기록했다. 집계는 `summary.csv`, `candidate_summary.csv`, `candidate_by_class.csv`, `candidate_checks.csv`에 저장했다. [OWLv2 Large 검증 revision](https://huggingface.co/google/owlv2-large-patch14-ensemble/tree/95e26936e865f87db1742128404b3c035d47d89d) · [Grounding DINO 검증 revision](https://huggingface.co/IDEA-Research/grounding-dino-base/tree/12bdfa3120f3e7ec7b434d90674b3396eccf88eb)
+
+## AI-Hub 예비 검증 30장
 
 `2. Validation → 원천데이터 → 가구류`의 의자·책상·서랍장 ZIP에서 품목별 10장씩 총 30장을 추출했다. 각 사진의 대표 품목 정답은 ZIP 분류명을 사용했다. 동일한 물건을 여러 각도에서 찍은 사진이 포함될 수 있다. [AI-Hub 생활 폐기물 이미지](https://aihub.or.kr/aihubdata/data/view.do?aihubDataSe=data&currMenu=511&dataSetSn=140)
 
@@ -26,11 +51,11 @@ Open Images 테스트 분할에서 세 품목을 기준으로 표본을 뽑고 �
 
 ## BB 적용 판단
 
-**MVP에서는 OWLv2로 품목 후보를 먼저 보여주고 사용자가 확정하도록 한다.** AI-Hub 표본에서 OWLv2도 8장에서는 정답이 후보에 없었다. 후보가 없거나 원하는 품목이 보이지 않으면 직접 선택할 수 있어야 한다. 신고 품목은 사용자 선택 후 지역 품목표에 대조하고, 요금에 필요한 규격과 수량은 사용자에게 확인한다. [BB 모델 로직 제안 PR](https://github.com/rankerblond/LUNEVIO/pull/4)
+**다음 MVP 검증에서는 Grounding DINO로 품목 후보를 보여주고 사용자가 확정하는 흐름을 우선 평가한다.** Grounding DINO는 세 품목 모두에서 OWLv2 Large보다 후보 포함률이 높았고, 서랍장에서는 첫 후보를 그대로 선택할 경우의 오류가 더 많았다. 원하는 품목이 없으면 직접 선택할 수 있어야 한다. 신고 품목은 사용자 선택 후 지역 품목표에 대조하고, 요금에 필요한 규격과 수량은 사용자에게 확인한다. [BB 모델 로직 제안 PR](https://github.com/rankerblond/LUNEVIO/pull/4)
 
 다음 검증에는 팀이 신고 상황처럼 촬영한 사진을 사용한다. 한 장에 가구가 여러 개 잡힌 경우, 대상이 가려진 경우, 대상 품목이 없는 경우를 포함한다. 사진마다 실제 배출할 물건을 지정하고, 1순위 정답률과 후보 포함률 외에 대상이 없는 사진에서 후보를 낸 비율과 사용자가 추천을 수정한 비율을 기록한다.
 
-## 재현 방법
+## 30장 예비 검증 재현 방법
 
 1. [노트북](../notebooks/bb_omni3d_vs_owlv2_colab.ipynb)을 Colab에서 열고 T4 GPU를 선택한다.
 2. AI-Hub 검증은 Drive의 `내 드라이브/bb-aihub`에 `의자.zip`, `책상.zip`, `서랍장.zip`을 두고 사진 입력 셀에서 `INPUT_MODE = "aihub"`로 설정한다. Open Images 비교는 `INPUT_MODE = "open_images"`를 사용한다. 두 모드 모두 표본 추출 시드는 `42`다.
