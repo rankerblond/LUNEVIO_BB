@@ -1,4 +1,4 @@
-![짙은 녹색 배경에 BB 글자와 원목 의자, 책상, 서랍장이 놓인 표지](docs/assets/bb-readme-cover.jpg)
+![ByeBulky · AI 대형폐기물 접수 비서](docs/assets/bb-banner.png)
 
 # BB - AI 대형폐기물 접수 비서
 
