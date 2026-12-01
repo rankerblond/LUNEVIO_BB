@@ -3,310 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기본 초안 아키텍쳐 설계</title>
+<title>기본 초안 아키텍쳐 설계 · BB</title>
 <style>
-  :root {
-    color-scheme: light;
-    --paper: #f5f4ed;
-    --white: #fffefa;
-    --ink: #202c26;
-    --muted: #4d6056;
-    --line: #c8d1c5;
-    --green: #285442;
-    --mint: #e5efe5;
-    --gold: #fff2d7;
-    --brown: #735017;
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: 16px/1.65 system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
-  header, main, footer { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
-  header { padding: 48px 0 30px; border-bottom: 1px solid var(--line); }
-  .brand { margin: 0 0 10px; color: var(--green); font-size: .875rem; font-weight: 650; }
-  h1, h2, h3, p { margin: 0; }
-  h1 {
-    font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
-    font-size: clamp(1.875rem, 1.4rem + 2.3vw, 3.125rem);
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: -.025em;
-    text-wrap: balance;
-  }
-  h2 { font-size: clamp(1.35rem, 3.5vw, 2rem); line-height: 1.25; letter-spacing: -.035em; }
-  h3 { font-size: 1.05rem; line-height: 1.35; }
-  .intro { max-width: 64ch; margin-top: 15px; color: var(--muted); }
-  .scope { margin-top: 16px; font-size: .9rem; font-weight: 700; }
-  nav { display: flex; gap: 8px 20px; flex-wrap: wrap; margin-top: 23px; }
-  a { color: var(--green); text-underline-offset: .22em; }
-  :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-  section { margin-top: 42px; scroll-margin-top: 20px; }
-  .section-note { margin-top: 8px; color: var(--muted); }
-  figure { margin: 18px 0 0; }
-  .diagram { padding: clamp(14px, 3vw, 30px); border: 1px solid var(--line); border-radius: 20px; background: var(--white); }
-  .node { padding: 15px 18px; border: 1px solid var(--line); border-radius: 12px; }
-  .node p, .panel p { margin-top: 5px; font-size: .91rem; color: var(--muted); }
-  .owner { color: var(--green); font-size: .78rem; font-weight: 750; }
-  .central { width: min(100%, 610px); margin-inline: auto; text-align: center; }
-  .core { background: var(--mint); border-color: #9eb6a2; }
-  .arrow { text-align: center; color: var(--green); line-height: 1; font-size: 1.15rem; font-weight: 700; padding: 5px; }
-  .connector { position: relative; height: 24px; }
-  .connector::before { content: ""; position: absolute; top: 0; left: 50%; height: 12px; border-left: 2px solid var(--green); }
-  .connector::after { content: ""; position: absolute; top: 11px; bottom: 0; left: 25%; right: 25%; border: 2px solid var(--green); border-bottom: 0; }
-  .join { transform: rotate(180deg); }
-  .routes, .panels { display: grid; gap: 14px; }
-  .routes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .route {
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-row: span 4;
-    row-gap: 0;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 13px;
-    background: #f3f6ef;
-  }
-  .route.phone { background: #fbf6eb; }
-  .route-title { margin: 0 4px 10px; text-align: center; font-size: .91rem; font-weight: 700; }
-  .route .node { background: var(--white); }
-  .handover { margin-top: 14px; padding: 9px 13px; border-radius: 8px; text-align: center; background: var(--gold); color: var(--brown); font-size: .89rem; }
-  figcaption { margin-top: 9px; color: var(--muted); font-size: .88rem; }
-  .panels { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 16px; }
-  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 16px 17px; background: var(--white); }
-  .state-flow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    list-style: none;
-    margin: 16px 0 0;
-    padding: 0;
-  }
-  .state-flow li { display: flex; align-items: center; gap: 8px; font-size: .87rem; }
-  .state-flow li + li::before { content: "→"; color: var(--green); font-weight: 700; }
-  .state-flow span { display: inline-block; padding: 6px 11px; background: var(--mint); border: 1px solid var(--line); border-radius: 8px; }
-  details { margin-top: 9px; border: 1px solid var(--line); border-radius: 10px; background: var(--white); padding: 11px 15px; }
-  summary { cursor: pointer; font-weight: 700; }
-  details ul { margin: 7px 0 0; padding-inline-start: 1.25rem; color: var(--muted); }
-  details li + li { margin-top: 4px; }
-  .providers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .providers .priority { background: var(--mint); border-color: #9eb6a2; }
-  .cost { display: block; margin-top: 9px; font-weight: 750; }
-  footer { margin-top: 42px; padding: 20px 0 36px; border-top: 1px solid var(--line); }
-  footer ul { padding-inline-start: 1.3rem; margin: 9px 0 0; }
-  @media (max-width: 650px) {
-    header, main, footer { width: calc(100% - 30px); }
-    header { padding-top: 36px; }
-    section { margin-top: 32px; }
-    .routes, .panels, .providers { grid-template-columns: 1fr; }
-    .route { grid-row: auto; grid-template-rows: auto; }
-    .connector { display: none; }
-    .routes { margin: 14px 0 4px; }
-  }
-  @media print {
-    body { background: white; }
-    header, main, footer { width: 100%; }
-    header { padding-top: 8px; }
-    nav { display: none; }
-    .diagram, .panel { break-inside: avoid; }
-    section { margin-top: 24px; }
-  }
+:root{color-scheme:light;--bg:#fff6ee;--paper:#fff;--ink:#48251f;--muted:#76584e;--line:#ead6cb;--red:#b5322c;--soft:#fff0e6;--yellow:#fff5c9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header,main,footer{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+header{padding:24px 0 26px;border-bottom:1px solid var(--line)}
+.logo{display:block;width:min(380px,100%);height:auto;margin-left:-20px}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.25;letter-spacing:-.03em}
+h2{font-size:1.55rem;line-height:1.3;letter-spacing:-.025em}
+h3{font-size:1.05rem}
+.lead{margin-top:10px;color:var(--muted);max-width:76ch}
+nav{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px}
+a{color:var(--red);text-underline-offset:.22em}
+a:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+section{margin-top:36px;scroll-margin-top:20px}
+.note,figcaption{margin-top:10px;color:var(--muted);font-size:.925rem}
+.board{margin-top:16px;border:1px solid var(--line);border-radius:18px;padding:24px;background:var(--paper)}
+.node{padding:13px 17px;border:1px solid var(--line);border-radius:11px;background:var(--paper)}
+.node p{margin-top:4px;font-size:.925rem;color:var(--muted)}
+.center{max-width:650px;margin-inline:auto;text-align:center}
+.accent{background:var(--soft);border-color:#e6b6a4}
+.attention{background:var(--yellow)}
+.arrow{padding:4px;text-align:center;color:var(--red);font-size:1.2rem;line-height:1.4}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.branch>div{border:1px solid var(--line);border-radius:12px;padding:15px}
+.label{display:block;margin-bottom:8px;font-size:.875rem;font-weight:700;color:var(--red)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.grid .node{text-align:left}
+.layer{padding:18px;border:1px solid var(--line);border-radius:12px}
+.layer+.layer{margin-top:12px}
+.layer h3{margin-bottom:8px}
+.layer p{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:block;padding:7px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:.925rem}
+.table-wrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:12px 15px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--soft)}
+tr:last-child td{border-bottom:0}
+ul{padding-left:1.3rem;margin:8px 0 0}
+li+li{margin-top:5px}
+footer{margin-top:36px;padding:20px 0 32px;border-top:1px solid var(--line);font-size:.925rem;color:var(--muted)}
+@media(max-width:700px){.board{padding:14px}.branch,.grid{grid-template-columns:1fr}.logo{margin-left:-12px}.table-wrap{font-size:.9rem}th,td{padding:10px}}
+@media print{body{background:#fff}header,main,footer{width:100%}nav{display:none}.node,.layer,.branch>div{break-inside:avoid}header{padding-top:0}}
 </style>
 </head>
 <body>
 <header>
-  <p class="brand">LUNEVIO / ByeBulky</p>
-  <h1>기본 초안 아키텍쳐 설계</h1>
-  <p class="intro">아산시 주민이 사진과 배출 정보를 한 번 입력하면, BB가 공식 온라인 신고를 준비하거나 같은 신청을 관할 수거업체 전화로 이어갑니다.</p>
-  <p class="scope">기획·설계안 · 아산시 · 의자, 책상, 서랍장 등 일부 가구</p>
-  <nav aria-label="문서 목차">
-    <a href="#architecture">시스템 구성</a>
-    <a href="#state">접수 상태</a>
-    <a href="#voice">전화 연동</a>
-    <a href="#verification">검증 범위</a>
-    <a href="#sources">근거 문서</a>
-  </nav>
+<img class="logo" src="assets/bb-banner.png" width="900" height="360" alt="ByeBulky · AI 대형폐기물 접수 비서">
+<h1>기본 초안 아키텍쳐 설계</h1>
+<p class="lead">앱 실행 후 촬영으로 시작하고, 품목을 확인한 뒤 가구별 질문과 배출 정보를 AI 전화 접수로 연결하는 BB의 목표 구조입니다.</p>
+<p class="note">2026-12-01 · PR #9 추가 수정사항 기준 · 초기 지역 아산시 · 의자·책상·서랍장</p>
+<nav aria-label="문서 목차"><a href="#screens">화면 흐름</a><a href="#system">시스템 구성</a><a href="#data">신청 데이터</a><a href="#states">진행 상태</a><a href="#boundaries">구현·검증 범위</a></nav>
 </header>
 <main>
-  <section id="architecture" aria-labelledby="architecture-title">
-    <h2 id="architecture-title">시스템 구성</h2>
-    <figure>
-      <div class="diagram">
-        <div class="node central">
-          <span class="owner">주민 · BB 신청 화면</span>
-          <h3>사진으로 신청 시작</h3>
-          <p>품목 후보를 확인하고 규격·수량, 주소·배출장소, 희망일, 연락처와 대리 진행 동의를 입력</p>
-        </div>
-        <div class="arrow" aria-hidden="true">↓</div>
-        <div class="node central core">
-          <span class="owner">BB 서버</span>
-          <h3>공통 신청서 · 신고 경로 결정</h3>
-          <p>사진 후보와 아산시 품목표를 연결하고 예상 수수료·관할 업체를 조회. 확인된 신청 정보와 동의를 하나의 신청 ID에 기록</p>
-        </div>
-        <div class="connector" aria-hidden="true"></div>
-        <div class="routes">
-          <div class="route">
-            <p class="route-title">품목·규격·수수료를 확정할 수 있으면</p>
-            <div class="node">
-              <span class="owner">BB · 온라인 연동</span>
-              <h3>공식 양식 준비</h3>
-              <p>공통 신청서의 정보로 양식을 채우고 공식 품목과 금액을 확인</p>
-            </div>
-            <div class="arrow" aria-hidden="true">↓</div>
-            <div class="node">
-              <span class="owner">스마트클린 아산 · 주민</span>
-              <h3>본인인증 및 신고 제출</h3>
-              <p>본인인증은 주민이 수행. 제출·결과 조회 방식은 아산시와 확인 필요</p>
-            </div>
-          </div>
-          <div class="route phone">
-            <p class="route-title">품목·규격·수수료가 불명확하면</p>
-            <div class="node">
-              <span class="owner">BB · 전화 연동</span>
-              <h3>동일 신청의 전화 작업 생성</h3>
-              <p>발신 어댑터가 동의 범위 내 정보를 전달. 조회·웹훅 결과는 공통 형식으로 변환</p>
-            </div>
-            <div class="arrow" aria-hidden="true">↕</div>
-            <div class="node">
-              <span class="owner">음성 AI 공급자 · 관할 수거업체</span>
-              <h3>AI 비서가 문의 및 접수</h3>
-              <p>AI임을 밝히고 대리 접수 가능 여부, 품목·금액·일정을 확인. 범위를 벗어난 조건은 주민에게 인계</p>
-            </div>
-          </div>
-        </div>
-        <div class="connector join" aria-hidden="true"></div>
-        <div class="arrow" aria-hidden="true">↓</div>
-        <div class="node central core">
-          <span class="owner">BB 서버 · 주민 · 공식 신고 채널</span>
-          <h3>접수 결과, 납부 및 공식 배출번호 확인</h3>
-          <p>BB가 확정 금액과 공식 납부 방법을 안내하면 주민이 직접 납부. 검증된 경로로 납부 상태와 공식 배출번호를 확인한 뒤 배출일·장소·표시 방법 안내</p>
-        </div>
-        <p class="handover"><strong>온라인에서 전화로 전환</strong> · 제출 결과가 불명확하면 기존 접수 여부 확인 후 같은 신청 ID로 이어갑니다.</p>
-      </div>
-      <figcaption>README의 신청·동의·배출 흐름에 PR #1의 온라인 분기와 PR #2의 전화 공급자 어댑터를 반영한 논리 구성입니다.</figcaption>
-    </figure>
-    <div class="panels">
-      <article class="panel">
-        <h3>지역 기준</h3>
-        <p>품목·규격·수수료·관할 업체에 출처와 확인일을 기록합니다. 지역 기준에서 계산한 예상액과 공식 채널이 확인한 금액을 각각 표시합니다.</p>
-      </article>
-      <article class="panel">
-        <h3>신청 및 작업 기록</h3>
-        <p>신청 ID에 확인된 신청서, 동의, 채널별 시도, 업체 응답, 납부 확인 및 번호 출처를 연결합니다. 재시도와 중복 이벤트는 기존 작업 기록과 대조합니다.</p>
-      </article>
-      <article class="panel">
-        <h3>개인정보와 접근 범위</h3>
-        <p>업체와 공급자에 전달하는 정보는 접수에 필요한 항목으로 제한합니다. 원본 사진·주소·연락처·통화 기록의 접근 권한과 보관 기간은 구현 시 정합니다.</p>
-      </article>
-    </div>
-  </section>
-  <section id="state" aria-labelledby="state-title">
-    <h2 id="state-title">접수 상태와 예외 처리</h2>
-    <p class="section-note">대표 순서입니다. 업체에 따라 납부와 배출번호 발급 순서가 달라질 수 있어 각각 기록합니다.</p>
-    <ol class="state-flow">
-      <li><span>작성 중</span></li>
-      <li><span>정보 확인·동의</span></li>
-      <li><span>온라인 진행 / 통화 대기·진행</span></li>
-      <li><span>공식 접수 확인</span></li>
-      <li><span>납부 대기·확인</span></li>
-      <li><span>공식 배출번호 확인</span></li>
-      <li><span>배출 안내 완료</span></li>
-    </ol>
-    <div class="panels">
-      <article class="panel">
-        <h3>사용자 추가 확인</h3>
-        <p>본인인증, 추가 정보, 예상과 다른 금액·일정은 주민에게 요청합니다. 통화에서 들은 금액과 번호는 재확인하고 출처를 남깁니다.</p>
-      </article>
-      <article class="panel">
-        <h3>재시도 · 접수 실패</h3>
-        <p>통화 종료와 공식 접수는 별도로 기록합니다. 중단 또는 응답 불명확 시 기존 접수 여부가 확인될 때까지 재시도를 보류합니다.</p>
-      </article>
-      <article class="panel">
-        <h3>취소 확인</h3>
-        <p>취소 요청은 확인 중으로 두고 공식 채널의 취소 및 필요한 환불 확인을 받은 뒤 완료로 기록합니다.</p>
-      </article>
-    </div>
-  </section>
-  <section id="voice" aria-labelledby="voice-title">
-    <h2 id="voice-title">전화 연동과 공급자 후보</h2>
-    <p class="section-note">발신·양방향 음성과 대화 처리(STT·대화 모델·TTS 또는 실시간 음성 모델)는 공급자 구성을 따릅니다. BB는 접수 상태를 관리하고 어댑터를 통해 발신을 요청하고 결과를 받습니다.</p>
-    <div class="panels providers">
-      <article class="panel priority">
-        <h3>KAT Cloud · 우선 실증 후보</h3>
-        <p>국내 발신과 음성 AI, 결과 조회·웹훅을 한곳에서 검증합니다. 동의한 상대와 10~20건을 시험해 한국어 통화, ARS·대기, 인계, 중복 이벤트 처리를 확인합니다.</p>
-        <span class="cost">개인 25,900원 / 비즈니스 59,000원</span>
-      </article>
-      <article class="panel">
-        <h3>Vapi + 전화 공급자</h3>
-        <p>모델과 음성 공급자 조합을 실험하는 후보입니다. 별도 한국 발신 회선과 번호 조건을 확인합니다.</p>
-        <span class="cost">약 $41~55 + 번호·선택 기능</span>
-      </article>
-      <article class="panel">
-        <h3>Twilio + 직접 구현한 음성 AI</h3>
-        <p>접수 로직과 통화를 세밀하게 연결할 수 있습니다. 실시간 음성 처리와 ARS 제어를 구현합니다.</p>
-        <span class="cost">$17.88 + AI·번호·서버</span>
-      </article>
-      <article class="panel">
-        <h3>LiveKit Cloud + SIP</h3>
-        <p>전화망과 음성 AI를 분리해 대화 제어와 공급자 교체에 유리합니다. SIP 회선 확보와 운영 구성이 필요합니다.</p>
-        <span class="cost">Build 포함량 내 플랫폼 사용 + 외부 회선·AI·부가 비용</span>
-      </article>
-    </div>
-    <p class="section-note">PR #2의 2026-11-27 검토 기준 예산 예시입니다. 월 100건, 건당 3분, 일반전화 발신을 가정했습니다. KAT 플랜 자격과 국내 발신 조건을 확인한 뒤 접수 성공률, 핵심 정보 오류율, 성공 접수당 비용을 비교합니다.</p>
-    <p class="section-note">피클은 합의된 번호로 통화 시나리오를 시험하는 후보입니다. PR #1에서는 BB 서버의 발신·결과 수신에 쓸 공개 API가 확인되지 않았습니다.</p>
-  </section>
-  <section id="verification" aria-labelledby="verification-title">
-    <h2 id="verification-title">검증 범위와 실서비스 연결 조건</h2>
-    <details open>
-      <summary>현재까지 확인한 범위</summary>
-      <ul>
-        <li><strong>온라인 양식 시연</strong>에서 예시 건물명·배출장소를 입력하고 일반의자 1개의 총액 3,000원이 반영되는 것을 확인했습니다. 본인인증, 실제 제출, 납부 및 배출번호 발급은 추가 검증이 필요합니다.</li>
-        <li><strong>아산시 공식 안내</strong>는 전화 신고 후 가상계좌 납부로 배출번호를 받을 수 있다고 설명합니다. 온라인 취소는 미수거 품목에 한해 결제일로부터 14영업일 이내에 가능하며, 환불에는 통상 3~5영업일이 걸립니다. <a href="https://smartclean.asan.go.kr/online/bulky/guide">스마트클린 아산 이용 안내</a></li>
-      </ul>
-    </details>
-    <details open>
-      <summary>아산시에 확인할 사항 · 온라인 신고</summary>
-      <ul>
-        <li>공식 제출·결과 조회에 외부 서비스가 사용할 수 있는 방식이 있는지, 시험 환경을 제공하는지 확인합니다. 주민이 휴대전화 본인인증을 마친 뒤 어느 단계에서 BB가 이어받을 수 있는지도 질문합니다.</li>
-        <li><strong>완료 기준</strong>은 협의된 환경에서 양식 입력부터 주민 인증, 제출, 공식 접수 결과 조회까지 한 건을 끝까지 확인하는 것입니다.</li>
-      </ul>
-    </details>
-    <details open>
-      <summary>관할 수거업체에 확인할 사항 · AI 대리 접수</summary>
-      <ul>
-        <li>AI 대리 접수를 허용하는지, 필요한 주민 동의와 신청 정보는 무엇인지, 담당자 연결과 주민 인계는 어떻게 하는지 확인합니다. 관할 구역과 상담 가능 시간도 확인합니다.</li>
-        <li><strong>완료 기준</strong>은 업체와 합의한 통화에서 품목·규격·금액·일정을 확인하고, 공식 접수 여부를 판단할 수 있는 응답이나 조회 방법을 확보하는 것입니다.</li>
-      </ul>
-    </details>
-    <details open>
-      <summary>아산시·수거업체에 확인할 사항 · 납부, 배출번호, 취소</summary>
-      <ul>
-        <li>온라인과 전화 각각에서 납부 방법·납부 상태·공식 배출번호를 전화, 문자, 조회 화면 중 어디서 확인할 수 있는지 정리합니다. 초기에는 주민이 받은 공식 결과를 직접 제출하거나 확인하는 방식부터 검토합니다.</li>
-        <li>전화 신고·가상계좌 납부 건도 온라인에서 취소할 수 있는지, 업체에 요청해야 한다면 담당자와 환불 결과 확인 방법은 무엇인지 확인합니다.</li>
-        <li><strong>완료 기준</strong>은 신고 채널별 납부·번호 확인 방법을 정하고, 취소 접수와 환불 완료를 각각 확인할 수 있는 경로를 확보하는 것입니다.</li>
-      </ul>
-    </details>
-    <details open>
-      <summary>BB 팀이 검증할 사항 · 발신, 인계, 중복 접수 방지</summary>
-      <ul>
-        <li>KAT Cloud의 국내 발신 권한과 플랜 조건을 확인하고, 동의한 상대와 한국어 통화, ARS·대기, 금액·일정 변경 시 주민 인계, 결과 조회·웹훅을 시험합니다.</li>
-        <li><strong>완료 기준</strong>은 웹훅이 중복 수신돼도 신청 상태가 한 번만 반영되고, 온라인 제출 결과나 통화 결과가 불명확하면 기존 접수 여부를 확인한 뒤 재시도하거나 채널을 바꾸는 것입니다. 시연용 통화·결과·배출번호에는 시연 표시를 붙입니다.</li>
-      </ul>
-    </details>
-  </section>
+<section id="screens" aria-labelledby="screens-title">
+<h2 id="screens-title">화면 흐름</h2>
+<figure>
+<div class="board">
+<div class="node center accent"><h3>앱 실행 · 카메라 촬영</h3><p>가구 전체가 보이게 촬영하고 사진 사용을 선택합니다.</p></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node center"><h3>Grounding DINO · 대표 품목 판단</h3><p>사진에서 배출 대상을 찾고 “책상이 맞나요?”처럼 예 / 아니요를 묻습니다.</p></div>
+<div class="branch">
+<div><span class="label">예</span><div class="node accent"><h3>해당 품목 질문으로 진행</h3><p>사용자가 품목을 확인한 후에 질문 구성을 선택합니다.</p></div></div>
+<div><span class="label">아니요</span><div class="node attention"><h3>재촬영 / 직접입력 팝업</h3><p><strong>재촬영</strong>은 카메라로 돌아갑니다.<br><strong>직접입력</strong>은 품목 선택 화면으로 이동합니다. 선택한 품목의 질문으로 이어집니다.</p></div></div>
+</div>
+<div class="node center accent"><h3>공통 품목별 O / X 질문</h3><p>책상은 바퀴·유리 상판 여부, 의자·서랍장은 해당 품목에 맞는 질문을 표시합니다. 필요한 규격·수량을 확인합니다.</p></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node center"><h3>배출 정보 입력 · 내용 확인 · 동의</h3><p>주소·상세 배출장소·희망일·연락처와 품목별 답변을 확인한 뒤 대리 접수에 동의합니다.</p></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node center accent"><h3>AI 전화 접수</h3><p>업체에 신청 정보를 전달하고 품목·가격·일정·계좌 안내와 공식 접수 여부를 확인합니다.</p></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node center"><h3>통화 결과 · 가격·계좌번호 표시</h3><p>확정 금액, 은행, 계좌번호, 예금주 및 납부 안내를 보여줍니다. 사용자가 직접 납부합니다.</p></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node center accent"><h3>납부 확인 · 공식 배출번호 표시</h3><p>실제 납부와 공식 채널의 번호 발급을 확인한 뒤 배출번호·배출일·장소·표시 방법을 안내합니다.</p></div>
+</div>
+<figcaption>카메라 권한 거부·촬영 취소·품목 판단 실패에도 재촬영 / 직접입력을 제공합니다. 재선택 시 거절한 품목과 관련 답변을 초기화합니다.</figcaption>
+</figure>
+</section>
+<section id="system" aria-labelledby="system-title">
+<h2 id="system-title">시스템 구성</h2>
+<p class="note">아래 모듈은 구현할 책임을 나눈 논리 구성입니다. 서버 프레임워크·데이터베이스·배포 환경은 구현 시 선정합니다.</p>
+<div class="board">
+<div class="layer accent"><h3>사용자 앱</h3><div class="row"><span class="chip">카메라·촬영 권한</span><span class="chip">품목 예 / 아니요</span><span class="chip">재촬영·직접입력</span><span class="chip">품목 질문·배출 정보</span><span class="chip">동의·통화 상태</span><span class="chip">납부 안내·배출번호</span></div></div>
+<div class="arrow" aria-hidden="true">↕</div>
+<div class="layer"><h3>BB 신청 API · 상태 관리</h3><p>사진과 질문 응답을 신청 ID에 연결합니다. 품목 변경 시 답변 유효성을 검사하고, 동의한 신청 정보로 전화 작업을 생성합니다.</p><div class="grid">
+<div class="node"><h3>품목 판단 연동</h3><p>사진 → Grounding DINO → 품목·위치·점수 → 사용자 확인. 자동 치수는 별도 실험 대상입니다.</p></div>
+<div class="node"><h3>품목별 질문 관리</h3><p>품목별 질문·응답·버전을 관리합니다. O / X와 미확인 응답, 필요한 규격을 전달합니다.</p></div>
+<div class="node"><h3>전화 작업·결과 처리</h3><p>발신 요청을 작업으로 기록하고 공급자 어댑터로 호출합니다. 결과 조회·웹훅을 신청 상태에 반영합니다.</p></div>
+</div></div>
+<div class="arrow" aria-hidden="true">↕</div>
+<div class="layer attention"><h3>외부 연동</h3><div class="row"><span class="chip">Grounding DINO 추론 실행 환경</span><span class="chip">KAT Cloud · 우선 실증 후보</span><span class="chip">관할 수거업체</span><span class="chip">공식 접수·납부·번호 확인 경로</span></div><p>전화 공급자 → 전화망·음성 AI → 관할 업체로 연결합니다. 업체가 확인한 결과를 BB가 받아 화면에 전달합니다. 납부·번호 조회 방식은 업체와 검증합니다.</p></div>
+</div>
+<div class="grid">
+<div class="node"><h3>저장</h3><p>신청 데이터, 동의한 내용, 통화 시도, 결과 이벤트와 확인 출처를 저장합니다. 사진은 접근을 제한한 파일 저장소에 연결합니다.</p></div>
+<div class="node"><h3>중복 방지</h3><p>신청·작업 ID로 반복 발신과 중복 이벤트 반영을 방지합니다. 불명확한 접수는 기존 처리 여부를 확인한 뒤 재시도합니다.</p></div>
+<div class="node"><h3>사용자 인계</h3><p>추가 인증·정보 또는 변경 조건이 필요하면 사용자 확인으로 전환합니다. 입력 정보의 권한과 보관 기간을 정합니다.</p></div>
+</div>
+</section>
+<section id="data" aria-labelledby="data-title">
+<h2 id="data-title">하나의 신청에 연결할 정보</h2>
+<div class="table-wrap"><table>
+<thead><tr><th scope="col">구분</th><th scope="col">저장·전달할 정보</th></tr></thead>
+<tbody>
+<tr><td>입력 경로·품목</td><td>신청 ID, 촬영 / 직접입력, 사진 참조, 모델 후보, 사용자가 확인한 품목</td></tr>
+<tr><td>품목별 질문</td><td>질문 버전, 바퀴·유리 등 응답, 미확인 항목, 실측 규격·수량</td></tr>
+<tr><td>배출·동의</td><td>주소·장소·희망일·연락처, 동의 내용·시각, 발신에 사용한 신청 정보 사본</td></tr>
+<tr><td>전화·접수</td><td>작업 ID, 공급자 통화 ID, 시도·결과, 공식 접수 여부·식별정보, 금액·계좌·예금주와 확인 출처</td></tr>
+<tr><td>납부·번호</td><td>납부 확인 요청·공식 확인 결과, 공식 배출번호·확인 출처·시각, 배출 안내</td></tr>
+</tbody></table></div>
+</section>
+<section id="states" aria-labelledby="states-title">
+<h2 id="states-title">상태와 전환 기준</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">단계</th><th scope="col">다음 단계로 넘어가는 조건</th></tr></thead><tbody>
+<tr><td>촬영·판단</td><td>예는 품목 질문으로 이동. 아니요는 팝업에서 재촬영 또는 직접입력 선택.</td></tr>
+<tr><td>입력·동의</td><td>품목별 질문·필수 배출 정보를 검토하고 대리 진행에 동의.</td></tr>
+<tr><td>통화 대기·진행</td><td>작업 결과에서 접수 여부와 금액·납부 안내 확인. 중단·응답 불명확은 확인 대기.</td></tr>
+<tr><td>납부 대기·확인</td><td>“납부했어요”는 확인 요청으로 기록. 실제 납부 결과 확인 후 갱신.</td></tr>
+<tr><td>공식 번호 확인</td><td>업체 등 공식 채널에서 발급한 번호의 출처 확인. 지연 시 확인 중 상태 표시.</td></tr>
+<tr><td>배출 안내 완료</td><td>공식 번호·배출일·장소·표시 방법 제공. 수거 결과는 별도 기록.</td></tr>
+<tr><td>취소·환불</td><td>업체의 취소 결과와 필요한 환불 결과를 각각 확인해 반영.</td></tr>
+</tbody></table></div>
+</section>
+<section id="boundaries" aria-labelledby="boundaries-title">
+<h2 id="boundaries-title">구현·검증 범위</h2>
+<div class="grid">
+<div class="node"><h3>모델</h3><p>Grounding DINO Swin-B로 품목을 추천합니다. 대표 품목 확인 화면은 기존 최대 3개 후보 평가와 함께 1순위 정답률·거절률을 검증합니다.</p></div>
+<div class="node"><h3>질문·실물 치수</h3><p>책상 바퀴·유리 상판 질문을 반영합니다. 다른 품목 질문은 초안이며 업체와 확인합니다. 실물 치수는 사용자 확인값을 사용합니다.</p></div>
+<div class="node"><h3>공식 연동</h3><p>AI 대리 접수 허용 여부, 발신 조건, 가격·계좌 수신, 납부 확인·공식 번호 전달을 실증합니다. 현재 프로토타입은 모의 처리입니다.</p></div>
+</div>
+</section>
 </main>
-<footer id="sources" aria-labelledby="sources-title">
-  <h2 id="sources-title">근거 문서</h2>
-  <ul>
-    <li><a href="https://github.com/rankerblond/LUNEVIO/blob/b3046c5f9c38f71cf34b552d64835242a3042815/README.md">README · 서비스 범위, 신청 상태와 통화 처리 원칙</a></li>
-    <li><a href="https://github.com/rankerblond/LUNEVIO/pull/1/files">PR #1 · 아산시 온라인·전화 신고 자동화 검토</a></li>
-    <li><a href="https://github.com/rankerblond/LUNEVIO/pull/2/files">PR #2 · 전화 공급자 비교와 MVP 도입안</a></li>
-  </ul>
+<footer>
+<p>최신 동선은 <a href="https://github.com/rankerblond/LUNEVIO_BB/pull/9">PR #9 추가 수정사항</a>과 <a href="https://github.com/rankerblond/LUNEVIO_BB/blob/docs/bb-service-flow-review/docs/bb-service-flow-revision.md">서비스 흐름 수정 문서</a>에 근거합니다.</p>
 </footer>
 </body>
 </html>
