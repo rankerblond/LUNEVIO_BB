@@ -1,143 +1,49 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ByeBulky · 대형폐기물 배출 신청</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB · 사진으로 배출 신청</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
 </head>
 <body>
-  <header class="top">
-    <div class="top-inner">
-      <img class="brand-banner" src="../docs/assets/bb-banner.png" width="900" height="360" alt="ByeBulky · AI 대형폐기물 접수 비서">
-      <span class="demo-badge">아산시 시연</span>
-    </div>
-  </header>
-  <main>
-    <div class="hero">
-      <h1>대형폐기물 배출 신청</h1>
-      <p>버릴 가구를 확인하고, 배출 정보와 신고 방법을 한곳에서 정리하세요.</p>
-    </div>
-    <ol class="steps" aria-label="신청 단계">
-      <li aria-current="step"><span class="step-number">1</span><span>품목 확인</span></li>
-      <li><span class="step-number">2</span><span>배출 정보</span></li>
-      <li><span class="step-number">3</span><span>신고 경로</span></li>
-      <li><span class="step-number">4</span><span>진행 상태</span></li>
-    </ol>
-    <div class="workspace">
-      <div class="stages">
-        <section class="card stage" id="item-stage" aria-labelledby="item-title">
-          <div class="section-head">
-            <h2 id="item-title" tabindex="-1">어떤 가구를 버리시나요?</h2>
-            <p>사진을 추가하거나 품목을 직접 선택하세요.</p>
-          </div>
-          <form id="item-form">
-            <div class="image-controls">
-              <label class="button secondary upload" for="photo">사진 올리기
-                <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
-              </label>
-              <button class="button quiet" id="sample" type="button">예시 품목 채우기</button>
-            </div>
-            <p class="feedback" id="photo-message" role="status">샘플 사진에는 Grounding DINO 추천 흐름을 시연하기 위한 예시 후보가 표시됩니다.</p>
-            <fieldset>
-              <legend>배출할 품목</legend>
-              <div class="choices">
-                <label><input type="radio" name="item" value="chair" required><span>의자</span></label>
-                <label><input type="radio" name="item" value="desk" required><span>책상</span></label>
-                <label><input type="radio" name="item" value="dresser" required><span>서랍장</span></label>
-                <label><input type="radio" name="item" value="other" required><span>기타 가구</span></label>
-              </div>
-              <p class="feedback" id="candidate-message" aria-live="polite"></p>
-            </fieldset>
-            <div class="form-grid">
-              <label class="field" id="chair-field" hidden>의자 종류
-                <select id="chair-type">
-                  <option value="">선택해 주세요</option>
-                  <option value="standard">일반의자</option>
-                  <option value="uncertain">다른 종류 또는 잘 모르겠어요</option>
-                </select>
-              </label>
-              <label class="field" id="desk-field" hidden>책상 너비 (cm)
-                <input id="desk-width" type="number" min="1" max="1000" step="any" placeholder="예: 120">
-              </label>
-              <label class="field" id="dresser-field" hidden>서랍 단수
-                <input id="drawer-count" type="number" min="1" max="100" step="1" placeholder="예: 4">
-              </label>
-              <label class="field" id="other-field" hidden>품목명
-                <input id="other-name" maxlength="60" placeholder="예: 서랍장이 붙은 책상">
-              </label>
-              <label class="field">수량
-                <input id="quantity" type="number" min="1" max="99" step="1" value="1" required>
-              </label>
-            </div>
-            <label class="check" id="unknown-field" hidden><input id="unknown" type="checkbox"><span>규격을 확인하기 어려워요</span></label>
-            <div class="actions"><button class="button primary" type="submit">배출 정보 입력</button></div>
-          </form>
-        </section>
-
-        <section class="card stage" id="details-stage" aria-labelledby="details-title" hidden>
-          <div class="section-head"><h2 id="details-title" tabindex="-1">어디에 내놓으시나요?</h2><p>시연에는 예시 주소와 연락처를 사용하세요.</p></div>
-          <form id="details-form">
-            <div class="form-grid">
-              <label class="field wide">배출 주소<input id="address" placeholder="예: 아산시 배방읍 샘플로 12" maxlength="100" required></label>
-              <label class="field wide">상세 배출장소<input id="location" placeholder="예: 아파트 정문 분리배출 구역" maxlength="100" required></label>
-              <label class="field">희망 배출일<input id="date" type="date" required></label>
-              <label class="field">연락처<input id="contact" type="tel" placeholder="예: 010-0000-0000" maxlength="18" required></label>
-            </div>
-            <button class="button quiet example" id="fill-details" type="button">예시 정보 채우기</button>
-            <div class="actions"><button type="button" class="button secondary" data-back="0">이전</button><button class="button primary" type="submit">신고 경로 확인</button></div>
-          </form>
-        </section>
-
-        <section class="card stage" id="route-stage" aria-labelledby="route-title" hidden>
-          <div class="section-head"><h2 id="route-title" tabindex="-1">신고 경로를 확인하세요</h2><p>선택한 품목과 규격을 바탕으로 다음 단계를 안내합니다.</p></div>
-          <dl class="review">
-            <div><dt>품목·규격·수량</dt><dd id="review-item"></dd></div>
-            <div><dt>배출장소</dt><dd id="review-location"></dd></div>
-            <div><dt>희망일·연락처</dt><dd id="review-contact"></dd></div>
-          </dl>
-          <div class="route-box">
-            <strong id="route-name"></strong>
-            <p id="route-copy"></p>
-          </div>
-          <form id="route-form">
-            <label class="check"><input id="consent" type="checkbox" required><span>입력 내용을 확인했고, 선택한 경로에서 대리 진행에 필요한 정보 전달에 동의합니다. <small>시연 동의</small></span></label>
-            <div class="actions"><button type="button" class="button secondary" data-back="1">이전</button><button class="button primary" id="start" type="submit"></button></div>
-          </form>
-        </section>
-
-        <section class="card stage" id="progress-stage" aria-labelledby="progress-title" hidden>
-          <div class="section-head"><h2 id="progress-title" tabindex="-1">신청 진행 상태</h2><p>한 신청에서 경로가 바뀌어도 신청번호는 유지됩니다.</p></div>
-          <div id="progress-content" aria-live="polite" aria-atomic="true"></div>
-          <p id="progress-note" class="feedback" role="status"></p>
-          <div class="actions" id="progress-actions"></div>
-        </section>
-      </div>
-
-      <aside class="context" aria-label="사진과 신청 요약">
-        <figure class="photo-card">
-          <div class="photo-frame">
-            <img id="preview" src="sample-chair.jpg" alt="예시 사진 속 원목 의자">
-            <span class="photo-tag" id="photo-tag">예시 사진</span>
-          </div>
-          <figcaption id="photo-caption">가구 전체가 보이는 사진을 올리면 품목을 확인하기 쉬워요.</figcaption>
-        </figure>
-        <section class="summary-card" aria-labelledby="summary-title">
-          <h2 id="summary-title">신청 요약</h2>
-          <dl>
-            <div><dt>배출 지역</dt><dd>충청남도 아산시</dd></div>
-            <div><dt>품목</dt><dd id="summary-item">선택 전</dd></div>
-            <div><dt id="summary-fee-label">예상 수수료</dt><dd id="summary-fee">품목 확인 후 안내</dd></div>
-            <div id="summary-id-row" hidden><dt>시연 신청번호</dt><dd id="summary-id"></dd></div>
-          </dl>
-        </section>
-      </aside>
-    </div>
-    <footer>
-      <span>시연 화면 · 모델 추천, 전화, 신고, 납부 및 배출번호 발급은 모의 처리됩니다.</span>
-      <a href="https://smartclean.asan.go.kr/online/bulky/guide" rel="noreferrer" target="_blank">아산시 공식 배출 안내</a>
-    </footer>
-  </main>
+<header class="top"><div class="top-inner">
+<img class="brand-banner" src="../docs/assets/bb-banner.png" width="900" height="360" alt="ByeBulky · AI 대형폐기물 접수 비서">
+<span class="demo-badge">아산시 시연</span>
+</div></header>
+<main>
+<div class="hero"><h1>버릴 가구를 찍어주세요</h1><p>품목 확인부터 전화 접수와 배출 안내까지, BB와 함께하세요.</p></div>
+<ol class="steps" aria-label="신청 단계">
+<li aria-current="step"><span class="step-number">1</span>촬영·품목 확인</li>
+<li><span class="step-number">2</span>가구 정보</li>
+<li><span class="step-number">3</span>배출 정보</li>
+<li><span class="step-number">4</span>통화·납부</li>
+</ol>
+<div class="workspace">
+<section class="card" aria-label="배출 신청">
+<div id="screen"></div>
+<p id="message" class="feedback" role="status"></p>
+</section>
+<aside class="context" aria-label="사진과 신청 요약">
+<figure class="photo-card">
+<div class="photo-frame"><img id="preview" src="sample-chair.jpg" alt="시연용 원목 의자 사진"><span class="photo-tag" id="photo-tag">예시 사진</span></div>
+<figcaption id="photo-caption">촬영한 가구의 사진을 확인하세요.</figcaption>
+</figure>
+<section class="summary-card"><h2>신청 요약</h2><dl>
+<div><dt>배출 지역</dt><dd>아산시</dd></div>
+<div><dt>품목</dt><dd id="summary-item">확인 전</dd></div>
+<div><dt>수수료</dt><dd id="summary-fee">통화 후 안내</dd></div>
+<div id="summary-id-row" hidden><dt>시연 신청번호</dt><dd id="summary-id"></dd></div>
+</dl></section>
+</aside>
+</div>
+<footer><span>프로토타입 · 품목 판단·전화·납부·번호 발급은 모의 처리됩니다. 입력 내용은 현재 탭에서만 사용합니다.</span><a href="https://smartclean.asan.go.kr/online/bulky/guide" target="_blank" rel="noreferrer">아산시 배출 안내</a></footer>
+</main>
+<dialog id="choice-dialog" aria-labelledby="choice-title">
+<h2 id="choice-title">어떻게 진행할까요?</h2><p>다시 찍거나 품목을 직접 골라주세요.</p>
+<div class="actions"><button type="button" id="retake" class="button secondary">재촬영</button><button type="button" id="manual" class="button primary">직접입력</button></div>
+<form method="dialog"><button class="button quiet" type="submit">닫기</button></form>
+</dialog>
 </body>
 </html>
