@@ -6,7 +6,7 @@
 
 한 업체의 고객 접수에서 견적·예약·결과 안내까지 연결하고, 직원의 순처리 시간과 BB 공급 비용을 측정한다. 지역은 아산시 한 권역, 품목은 의자·책상·서랍장을 출발점으로 제안하며 실제 업체 문의에 맞춰 조정한다.
 
-[사업모델 초안 PR #17](https://github.com/rankerblond/LUNEVIO_BB/pull/17) · [서비스 흐름](bb-service-flow-revision.md)
+[사업모델 초안 PR #19](https://github.com/rankerblond/LUNEVIO_BB/pull/19) · [서비스 흐름](bb-service-flow-revision.md)
 
 ## 기존 자산과 개발 대상
 
