@@ -122,7 +122,7 @@
 <header>
   <p class="brand">LUNEVIO / ByeBulky</p>
   <h1>업체용 구독 시스템 설계</h1>
-  <p class="intro">고객의 사진과 작업 조건을 수집해 업체의 견적·예약·배차와 결과 안내를 연결합니다. 업체가 시스템을 구독하고 현장 작업과 이후 처리를 맡습니다.</p>
+  <p class="intro">고객의 사진과 작업 조건을 수집해 업체의 견적·예약·수거 동선 추천과 결과 안내를 연결합니다. 업체가 시스템을 구독하고 현장 작업과 이후 처리를 맡습니다.</p>
   <p class="scope">2026년 12월 4일 설계 초안, 아산시 한 권역과 의자·책상·서랍장으로 초기 범위 제안</p>
   <nav aria-label="문서 목차">
     <a href="#architecture">시스템 구성</a><a href="#state">신청과 상태</a>
@@ -138,7 +138,7 @@
         <div class="node central">
           <span class="owner">업체 관리자</span>
           <h3>취급 범위와 운영 기준 설정</h3>
-          <p>지역·품목·질문·가격 기준, 직원 역할, 운영시간과 차량·인력을 설정하고 업체별 접수 링크를 발급합니다.</p>
+          <p>지역·품목·질문·가격 기준, 직원 역할, 운영시간과 연락 정책을 설정하고 업체별 접수 링크를 발급합니다.</p>
         </div>
         <div class="arrow" aria-hidden="true">↓</div>
         <div class="node central">
@@ -156,13 +156,13 @@
         <div class="node central">
           <span class="owner">업체 상담 담당자와 주민</span>
           <h3>견적 승인과 고객 동의·예약</h3>
-          <p>업체가 가격과 포함 작업을 승인하고 고객이 조건에 동의합니다. 가능한 시간과 자원을 확인해 예약을 확정하고 견적·동의 버전을 기록합니다.</p>
+          <p>업체가 가격과 포함 작업을 승인하고 고객이 조건에 동의합니다. 고객과 업체가 방문 시간을 합의해 예약을 확정하고 견적·동의 버전을 기록합니다.</p>
         </div>
         <div class="arrow" aria-hidden="true">↓</div>
         <div class="node central">
-          <span class="owner">BB 배차 지원과 업체 배차 담당자</span>
-          <h3>차량·인력·동선 제안과 승인</h3>
-          <p>물건의 치수·중량·겹침 조건, 작업시간, 시간대와 인수처를 반영합니다. 업체가 배차를 승인하고 변경 시 자원 배정을 갱신합니다.</p>
+          <span class="owner">BB 동선 추천과 업체 운영 담당자</span>
+          <h3>수거 주소 지도와 방문 순서 추천</h3>
+          <p>선택 신청의 주소와 출발·종료지를 지도에 표시합니다. 도로 이동 시간·거리, 방문 가능 시간과 작업시간으로 순서를 추천하고 담당자가 수정·저장합니다.</p>
         </div>
         <div class="arrow" aria-hidden="true">↓</div>
         <div class="node central core">
@@ -171,11 +171,11 @@
           <p>현장 변경과 추가 견적 동의를 기록하고 완료 사진·결과를 남깁니다. 해당 신청 경로의 필수 단계가 확인되면 결과를 안내합니다.</p>
         </div>
       </div>
-      <figcaption>업체용 구독 모델의 논리 구성입니다. 현재 주민용 신고 시연을 바탕으로 업체 운영 기능을 개발하는 설계안입니다.</figcaption>
+      <figcaption>업체용 구독 모델의 논리 구성입니다. 현재 Netlify 사용자 화면을 기반으로 업체 운영 기능을 개발하는 설계안입니다. 추천 동선과 예약 상태는 별도로 기록합니다.</figcaption>
     </figure>
     <div class="panels">
-      <article class="panel"><h3>업체 데이터와 권한</h3><p>업체별 신청·가격·직원·차량 정보를 구분합니다. 신청·견적·예약·연락·결과에 업체 ID를 연결합니다.</p></article>
-      <article class="panel"><h3>승인과 변경 이력</h3><p>견적 버전과 고객 동의, 업체의 예약·배차 승인, 현장 변경 및 취소 결과를 기록합니다.</p></article>
+      <article class="panel"><h3>업체 데이터와 권한</h3><p>업체별 신청·가격·담당자 권한을 구분합니다. 신청·견적·예약·연락·결과에 업체 ID를 연결합니다.</p></article>
+      <article class="panel"><h3>승인과 변경 이력</h3><p>견적 버전과 고객 동의, 예약 확정과 저장 동선, 현장 변경 및 취소 결과를 기록합니다.</p></article>
       <article class="panel"><h3>이용량과 구독</h3><p>업체별 접수·AI·통화·문자와 지원 비용을 집계합니다. 제공량·초과 비용·알림·지출 상한은 실제 원가와 계약으로 확정합니다.</p></article>
     </div>
   </section>
@@ -183,18 +183,18 @@
     <h2 id="state-title">신청과 상태</h2>
     <ol class="state-flow">
       <li><span>작성·제출</span></li><li><span>업체 확인</span></li><li><span>견적 승인·고객 동의</span></li>
-      <li><span>예약 확정</span></li><li><span>배차 승인</span></li><li><span>작업·결과 확인</span></li><li><span>완료 안내</span></li>
+      <li><span>예약 확정</span></li><li><span>작업·결과 확인</span></li><li><span>완료 안내</span></li>
     </ol>
     <p class="section-note">추가 확인, 취급 불가, 연락 대기, 변경·취소·환불 확인과 재작업은 사유와 담당자를 기록합니다. 공식 접수·납부·배출번호는 별도 상태로 관리하며 해당 경로의 필수 확인에 사용합니다.</p>
     <div class="panels">
-      <article class="panel"><h3>동시 예약</h3><p>예약 확정과 자원 배정을 함께 처리하고 일정 충돌을 확인합니다. 변경·취소 시 인원과 차량의 가용 상태를 갱신합니다.</p></article>
+      <article class="panel"><h3>예약과 저장 동선</h3><p>고객의 희망 시간과 확정 방문 시간을 구분합니다. 순서를 수정하면 예상 시간을 다시 계산하고, 확정 예약 변경이 필요하면 고객과 조율합니다.</p></article>
       <article class="panel"><h3>중복과 장애</h3><p>신청·작업 ID로 재시도와 중복 결과를 대조합니다. 공급자 장애 시 확인된 상태를 유지하고 직원 인계 작업을 만듭니다.</p></article>
       <article class="panel"><h3>개인정보</h3><p>정보 전달 동의와 담당자 접근 권한을 확인하고 사진·주소·연락처·통화 기록의 보관·삭제 절차를 정합니다.</p></article>
     </div>
   </section>
   <section id="voice" aria-labelledby="voice-title">
     <h2 id="voice-title">연락과 외부 연계</h2>
-    <p class="section-note">추가 정보 요청, 방문 시간 재확인, 변경 안내에 웹·문자·AI 전화를 적용합니다. 연락 목적·권한·사용량 예산을 확인하고 결과를 신청에 연결합니다. 비용·일정 조건 변경은 담당자와 고객의 확인으로 이어집니다.</p>
+    <p class="section-note">초기에는 웹·문자로 신청·견적·예약 상태를 안내합니다. AI 전화는 반복 전화 업무와 효용이 확인된 뒤 시험할 후속 선택 기능입니다. 연락 목적·권한·사용량 예산을 확인하고 결과를 신청에 연결합니다. 비용·일정 조건 변경은 담당자와 고객의 확인으로 이어집니다.</p>
     <div class="panels">
       <article class="panel"><h3>전화 공급자</h3><p>기존 KAT Cloud·Vapi·Twilio·LiveKit 검토를 참고해 현재 단가·국내 발신·연락 권한·통화 결과 수신을 검증합니다. 목적별 완료율과 직원 개입을 포함한 원가로 판단합니다.</p></article>
       <article class="panel"><h3>공식 신고 채널</h3><p>아산시 공식 경로가 필요한 신청은 권한·인증·납부·번호 확인 방법을 정합니다. 공식 수수료와 업체 작업비, BB 구독료를 구분합니다.</p></article>
@@ -202,16 +202,18 @@
     </div>
   </section>
   <section id="verification" aria-labelledby="verification-title">
-    <h2 id="verification-title">개발·검증 범위</h2>
-    <details open><summary>기존 근거</summary><p>Grounding DINO의 사진 품목 추천 검증 결과와 주민용 온라인·전화 신고 시연을 활용합니다. 업체용 관리·견적·예약·배차·구독 기능은 설계와 후속 개발 대상입니다.</p></details>
-    <details open><summary>첫 사용 범위</summary><p>업체 설정, 접수 링크, 사진·질문, 신청 목록, 견적 승인, 고객 동의, 예약·변경, 결과 안내와 이용량 기록을 우선 구현합니다. 운영 기록을 바탕으로 배차 제안과 목적별 AI 연락을 확장합니다.</p></details>
-    <details open><summary>사업과 품질 검증</summary><p>직원의 순절감 시간, 정보 누락·현장 불일치, 유료 전환·유지, 업체별 지원 시간과 공급 비용을 측정합니다. 동선은 실제 이동 시간과 출동당 완료 건수로 검증합니다.</p></details>
+    <h2 id="verification-title">현재 화면과 개발·검증 범위</h2>
+    <details open><summary>현재 사용자 화면</summary><p><a href="https://lovely-stardust-27de2c.netlify.app/#home">Netlify 사용자 화면</a>의 홈 입력 경로와 직접 선택의 품목·수량, 주소·상세 장소·희망일, 신청 확인 화면을 재사용합니다. 현재 보이는 시연용 수수료·납부 단계, 실제 저장·사진 인식·배포 소스는 구현 전 확인합니다.</p></details>
+    <details open><summary>사용자와 관리자 연결</summary><p>신청을 서버에 저장해 업체 목록에 표시하고 견적·고객 수락·확정 일정·진행 상태를 양쪽에 연결합니다. 사용자 입력에 필요한 규격·현장 조건과 방문 가능 시간을 보완합니다.</p></details>
+    <details open><summary>관리자 지도와 동선</summary><p>선택 신청의 주소, 출발·종료지, 출발 시간을 확인하고 방문 순서·예상 이동 시간·도착 시간을 추천합니다. 주소 수정과 시간 충돌을 처리하고 순서 변경·재계산·동선 저장을 제공합니다. 차량·인력 운영은 업체의 기존 절차를 따릅니다.</p></details>
+    <details open><summary>효과와 원가 검증</summary><p>기존 품목 인식 검증을 활용하고 직원 처리 시간, 정보 누락, 실제 이동 시간·거리, 예상 시간 오차와 유료 전환·유지를 측정합니다. 지도·경로·AI·문자·지원 비용을 업체별로 확인합니다.</p></details>
   </section>
 </main>
 <footer id="sources" aria-labelledby="sources-title">
   <h2 id="sources-title">관련 문서</h2>
   <ul>
     <li><a href="../README.md">프로젝트 소개</a></li>
+    <li><a href="https://lovely-stardust-27de2c.netlify.app/#home">현재 사용자 화면</a></li>
     <li><a href="bb-service-flow-revision.md">서비스 흐름과 화면 검수</a></li>
     <li><a href="bb-mvp-plan.md">MVP 개발 계획</a></li>
     <li><a href="https://github.com/rankerblond/LUNEVIO_BB/pull/19">사업모델 초안 PR #19</a></li>
