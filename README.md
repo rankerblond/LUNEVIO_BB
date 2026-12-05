@@ -8,6 +8,18 @@
 
 현재 문서는 **업체용 구독 모델의 설계 초안**입니다. 상품 가격, 절감 효과, 유료 고객 수와 동선 추천 효과는 실제 업체 인터뷰와 운영 기록으로 검증합니다. 상세 사업모델은 [Draft PR #19](https://github.com/rankerblond/LUNEVIO_BB/pull/19)에서 검토할 수 있습니다.
 
+## 메이커톤 최종 산출물
+
+| 자료 | 실행 파일 |
+| --- | --- |
+| 관리자 웹 | [LUNEVIO_ByeBulky_admin_web_finish.html](docs/final-deliverables/LUNEVIO_ByeBulky_admin_web_finish.html) |
+| 사용자 앱 | [LUNEVIO_ByeBulky_mobile_finish.html](docs/final-deliverables/LUNEVIO_ByeBulky_mobile_finish.html) |
+| 발표자료 (12쪽) | [LUNEVIO_ByeBulky_pitch_finish.html](docs/final-deliverables/LUNEVIO_ByeBulky_pitch_finish.html) |
+
+저장소를 ZIP으로 다운로드한 뒤 압축을 풀고 `docs/final-deliverables` 폴더의 발표 HTML을 Chrome 또는 Edge에서 엽니다. HTML 세 파일을 같은 폴더에 유지하면 발표자료의 시연 버튼으로 사용자 앱 홈과 관리자 웹 수거 동선 화면을 열 수 있습니다. 글꼴과 이미지는 HTML에 포함돼 별도 설치 없이 실행할 수 있으며 외부 사이트 링크는 인터넷이 필요합니다.
+
+최종본은 발표·기능 흐름 확인용 시연입니다. 실제 AI 추론·결제·수거 운영과 운영 서버 통합을 완료한 서비스로 간주하지 않습니다. 폰트는 각 HTML에 Pretendard와 해당 라이선스를 함께 포함했습니다.
+
 ## 고객과 역할
 
 | 주체 | 역할 |
